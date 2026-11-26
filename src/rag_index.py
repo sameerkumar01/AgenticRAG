@@ -9,16 +9,18 @@ CHROMA_DIR = os.getenv("CHROMA_DIR", "./chroma_store")
 COLLECTION_NAME = "business_context"
 
 BUSINESS_CONTEXT = [
-    "Arnav Mehta is the Head of IT. He is the highest-ranking person in the IT department.",
-    "A 'high performer' is any employee with a performance_rating greater than 4.5.",
-    "A 'low performer' is any employee with a performance_rating below 4.0.",
-    "Sneha Iyer is the Sales Manager and leads the Sales department.",
-    "Vikram Singh is the HR Manager and leads the HR department.",
-    "'Senior' employees are those hired before January 1, 2020 (i.e. hire_date < 2020-01-01).",
-    "'New hires' refers to employees hired within the last 12 months from today.",
-    "Salary figures in the database are annual gross salary in USD, not monthly.",
-    "The company has exactly three departments: IT, Sales, and HR. There is no 'Finance' or 'Marketing' department in this database.",
-    "When a user asks about 'headcount', they mean the total count of employees, optionally filtered by department.",
+    "Customer tiers are Bronze, Silver, Gold, and Platinum. Platinum is the highest tier.",
+    "A 'loyal customer' is any customer who has placed more than 5 orders.",
+    "A 'high-value order' is any order with a total_amount exceeding 500.",
+    "Order statuses are: Pending, Shipped, Delivered, Cancelled, and Returned.",
+    "Payment methods available are: Credit Card, Debit Card, UPI, Net Banking, and COD (Cash on Delivery).",
+    "Payment statuses are: Paid, Pending, Failed, and Refunded.",
+    "Product categories in the database are: Electronics, Audio, Accessories, and Furniture.",
+    "Ratings in the reviews table range from 1 to 5. A product with an average rating above 4 is considered 'well-rated'.",
+    "All monetary values (price, cost_price, unit_price, total_amount, payment amount) are in INR (Indian Rupees).",
+    "Profit margin for a product can be calculated as (price - cost_price) / price * 100.",
+    "The supplier lead_time_days column indicates how many days a supplier typically takes to deliver goods.",
+    "'Recent orders' refers to orders placed within the last 30 days from today.",
 ]
 
 

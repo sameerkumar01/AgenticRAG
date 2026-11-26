@@ -5,11 +5,11 @@ After=network.target postgresql.service
 [Service]
 Type=simple
 User=ubuntu
-WorkingDirectory=/home/ubuntu/telegram-sql-bot/src
-ExecStart=/home/ubuntu/telegram-sql-bot/venv/bin/python /home/ubuntu/telegram-sql-bot/src/bot.py
+WorkingDirectory=/home/ubuntu/AgenticRAG
+ExecStart=/home/ubuntu/AgenticRAG/venv/bin/python /home/ubuntu/AgenticRAG/src/bot.py
 Restart=always
 RestartSec=5
-EnvironmentFile=/home/ubuntu/telegram-sql-bot/.env
+EnvironmentFile=/home/ubuntu/AgenticRAG/.env
 
 [Install]
 WantedBy=multi-user.target

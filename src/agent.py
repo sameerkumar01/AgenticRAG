@@ -26,26 +26,67 @@ MAX_SQL_RETRIES = 3
 DATABASE_URL = f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 engine = create_engine(DATABASE_URL)
 
-llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash", temperature=0)
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+llm = ChatGoogleGenerativeAI(model=GEMINI_MODEL, temperature=0, max_retries=2)
 embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 
 chroma_client = chromadb.PersistentClient(path=CHROMA_DIR)
 
 SCHEMA_DESCRIPTION = """
-Table: departments
-  - department_id (INTEGER, PRIMARY KEY)
-  - name (VARCHAR)
-  - location (VARCHAR)
+Table: customers
+  - customer_id (INTEGER, PRIMARY KEY, auto-increment)
+  - name (VARCHAR, NOT NULL)
+  - email (VARCHAR, NOT NULL)
+  - city (VARCHAR, NOT NULL)
+  - state (VARCHAR, NOT NULL)
+  - tier (VARCHAR, NOT NULL -- one of: Bronze, Silver, Gold, Platinum)
+  - signup_date (DATE, NOT NULL)
 
-Table: employees
-  - employee_id (INTEGER, PRIMARY KEY)
-  - full_name (VARCHAR)
-  - email (VARCHAR)
-  - role (VARCHAR)
-  - department_id (INTEGER, FOREIGN KEY -> departments.department_id)
-  - hire_date (DATE)
-  - performance_rating (FLOAT, 1.0 to 5.0)
-  - salary (INTEGER, annual USD)
+Table: suppliers
+  - supplier_id (INTEGER, PRIMARY KEY, auto-increment)
+  - supplier_name (VARCHAR, NOT NULL)
+  - city (VARCHAR, NOT NULL)
+  - contact_email (VARCHAR, NOT NULL)
+  - lead_time_days (INTEGER, NOT NULL -- days for supplier to deliver)
+
+Table: products
+  - product_id (INTEGER, PRIMARY KEY, auto-increment)
+  - product_name (VARCHAR, NOT NULL)
+  - category (VARCHAR, NOT NULL -- one of: Electronics, Audio, Accessories, Furniture)
+  - supplier_id (INTEGER, NOT NULL, FOREIGN KEY -> suppliers.supplier_id)
+  - price (NUMERIC, NOT NULL -- selling price in INR)
+  - cost_price (NUMERIC, NOT NULL -- cost price in INR)
+  - stock_qty (INTEGER, NOT NULL)
+
+Table: orders
+  - order_id (INTEGER, PRIMARY KEY, auto-increment)
+  - customer_id (INTEGER, NOT NULL, FOREIGN KEY -> customers.customer_id)
+  - order_date (DATE, NOT NULL)
+  - status (VARCHAR, NOT NULL -- one of: Pending, Shipped, Delivered, Cancelled, Returned)
+  - total_amount (NUMERIC, NOT NULL, default 0.00 -- in INR)
+
+Table: order_items
+  - order_item_id (INTEGER, PRIMARY KEY, auto-increment)
+  - order_id (INTEGER, NOT NULL, FOREIGN KEY -> orders.order_id)
+  - product_id (INTEGER, NOT NULL, FOREIGN KEY -> products.product_id)
+  - quantity (INTEGER, NOT NULL)
+  - unit_price (NUMERIC, NOT NULL -- price per unit at time of order, in INR)
+
+Table: payments
+  - payment_id (INTEGER, PRIMARY KEY, auto-increment)
+  - order_id (INTEGER, NOT NULL, FOREIGN KEY -> orders.order_id)
+  - payment_method (VARCHAR, NOT NULL -- one of: Credit Card, Debit Card, UPI, Net Banking, COD)
+  - payment_status (VARCHAR, NOT NULL -- one of: Paid, Pending, Failed, Refunded)
+  - amount (NUMERIC, NOT NULL -- in INR)
+  - paid_at (TIMESTAMP, NOT NULL)
+
+Table: reviews
+  - review_id (INTEGER, PRIMARY KEY, auto-increment)
+  - customer_id (INTEGER, NOT NULL, FOREIGN KEY -> customers.customer_id)
+  - product_id (INTEGER, NOT NULL, FOREIGN KEY -> products.product_id)
+  - rating (INTEGER, NOT NULL -- 1 to 5)
+  - comment (TEXT, nullable)
+  - review_date (DATE, NOT NULL)
 """
 
 
@@ -74,6 +115,8 @@ def router_node(state: AgentState) -> dict:
     structured_llm = llm.with_structured_output(RouteDecision)
     prompt = (
         "You are a routing agent for a text-to-SQL system.\n"
+        "The user question may be in English, Hinglish, or an Indian regional language; "
+        "interpret its intent against the English schema.\n"
         f"Database schema:\n{SCHEMA_DESCRIPTION}\n"
         f"User question: {state['question']}\n"
         "Decide whether this question requires extra business context "
@@ -117,6 +160,8 @@ def sql_gen_node(state: AgentState) -> dict:
 
     prompt = (
         "You are an expert PostgreSQL query writer.\n"
+        "The user question may be in English, Hinglish, or an Indian regional language; "
+        "understand its intent and write valid PostgreSQL SQL against the schema below.\n"
         f"Schema:\n{SCHEMA_DESCRIPTION}\n"
         f"Business context (may be empty):\n{state.get('rag_context', '')}\n"
         f"User question: {state['question']}\n"
@@ -158,6 +203,13 @@ def execution_router(state: AgentState) -> str:
     return "continue"
 
 
+def _pdf_safe(value: object, limit: Optional[int] = None) -> str:
+    text_val = str(value)
+    if limit is not None:
+        text_val = text_val[:limit]
+    return text_val.encode("latin-1", "replace").decode("latin-1")
+
+
 def pdf_node(state: AgentState) -> dict:
     df = state.get("df_result")
     if df is None or df.empty:
@@ -168,7 +220,7 @@ def pdf_node(state: AgentState) -> dict:
     pdf.set_font("Helvetica", "B", 14)
     pdf.cell(0, 10, "Query Report", ln=True)
     pdf.set_font("Helvetica", "", 9)
-    pdf.multi_cell(0, 6, f"Question: {state['question']}")
+    pdf.multi_cell(0, 6, _pdf_safe(f"Question: {state['question']}"))
     pdf.ln(2)
 
     col_width = max(20, (pdf.w - 20) / max(len(df.columns), 1))
@@ -176,14 +228,23 @@ def pdf_node(state: AgentState) -> dict:
 
     pdf.set_font("Helvetica", "B", 9)
     for col in df.columns:
-        pdf.cell(col_width, row_height, str(col)[:25], border=1)
+        pdf.cell(col_width, row_height, _pdf_safe(col, 25), border=1)
     pdf.ln(row_height)
 
     pdf.set_font("Helvetica", "", 8)
     for _, row in df.iterrows():
         for val in row:
-            pdf.cell(col_width, row_height, str(val)[:25], border=1)
+            pdf.cell(col_width, row_height, _pdf_safe(val, 25), border=1)
         pdf.ln(row_height)
+
+    sql_query = (state.get("sql_query") or "No SQL query executed.").strip()
+
+    pdf.add_page()
+    pdf.set_font("Helvetica", "B", 14)
+    pdf.cell(0, 10, "Executed SQL Query", ln=True)
+    pdf.ln(2)
+    pdf.set_font("Courier", "", 10)
+    pdf.multi_cell(0, 6, _pdf_safe(sql_query), border=1)
 
     out_path = f"/tmp/report_{uuid.uuid4().hex[:8]}.pdf"
     pdf.output(out_path)

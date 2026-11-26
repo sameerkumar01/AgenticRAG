@@ -20,7 +20,7 @@ Built with LangGraph, Gemini, and ChromaDB.
 ## Stack
 
 - LangGraph for the agent graph
-- Gemini (`gemini-3.5-flash`) for routing and SQL generation
+- Gemini (`gemini-3.6-flash`) for routing and SQL generation
 - ChromaDB + Gemini embeddings for RAG
 - PostgreSQL as the target database
 - python-telegram-bot for the Telegram interface

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>AgenticRAG — Multilingual Text-to-SQL Bot</title>
+    <meta
+      name="description"
+      content="Query PostgreSQL in your mother tongue on Telegram. Get a verified 2-page PDF report with executed SQL."
+    />
+    <link rel="stylesheet" href="styles.css?v=4" />
+  </head>
+  <body>
+    <header id="topbar" class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>AgenticRAG</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#try-now">Try Now</a>
+          <a href="#pipeline">Pipeline</a>
+          <a href="#dataset">Database</a>
+          <a
+            href="https://github.com/sameerkumar01/AgenticRAG"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-cta"
+          >
+            GitHub ↗
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div id="page-shell" class="page-shell">
+      <main class="container">
+        <section class="hero">
+          <div class="eyebrow">
+            <span class="eyebrow-live" aria-hidden="true"></span>
+            <span>LangGraph · Gemini 3.6 Flash · ChromaDB · Postgres</span>
+          </div>
+          <h1>Ask your database in your <span>Mother Tongue.</span></h1>
+          <p class="hero-sub">
+            Natural-language SQL on Telegram. Verified 2-page PDF reports.
+          </p>
+          <div class="hero-actions">
+            <a href="#try-now" class="fluid-btn fluid-btn-primary">Try Now ↓</a>
+            <a
+              href="https://t.me/agenticragdb_bot"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="fluid-btn fluid-btn-secondary"
+            >
+              @agenticragdb_bot ↗
+            </a>
+          </div>
+        </section>
+
+        <section id="try-now" class="section">
+          <div class="section-header">
+            <h2>Try Now</h2>
+            <p>Select a language · 5 rotating queries each</p>
+          </div>
+
+          <div class="try-stage">
+            <div class="stage-label-row">
+              <span class="stage-label">Language</span>
+              <span class="gesture-hint">Swipe card to rotate ↔</span>
+            </div>
+
+            <div id="lang-track" class="lang-track" role="group" aria-label="Language selector">
+              <div id="lang-indicator" class="lang-indicator" aria-hidden="true"></div>
+            </div>
+
+            <div class="deck-viewport">
+              <div id="query-card" class="query-card">
+                <div class="query-meta-bar">
+                  <span id="query-counter" class="query-badge">English · 1/5</span>
+                  <span id="hub-tag" class="hub-tag">Pan-India</span>
+                </div>
+                <p id="query-text" class="query-text"></p>
+                <p id="query-meaning" class="query-meaning"></p>
+              </div>
+              <div id="deck-dots" class="deck-dots" aria-label="Query index"></div>
+            </div>
+
+            <div class="try-actions">
+              <a
+                id="try-now-btn"
+                class="fluid-btn fluid-btn-primary"
+                href="https://t.me/agenticragdb_bot"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in Telegram →
+              </a>
+              <button id="rotate-btn" type="button" class="fluid-btn fluid-btn-secondary">
+                Next ↻
+              </button>
+              <button id="copy-btn" type="button" class="fluid-btn fluid-btn-subtle">
+                Copy
+              </button>
+              <span id="status-toast" class="status-toast" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </section>
+
+        <section id="pipeline" class="section">
+          <div class="section-header">
+            <h2>How it works</h2>
+            <p>Tap any step</p>
+          </div>
+
+          <div class="pipeline-grid">
+            <button type="button" class="node-card" data-node="router">
+              <div class="node-num">01 · ROUTER</div>
+              <h3>Route</h3>
+              <p>RAG or direct SQL</p>
+            </button>
+            <button type="button" class="node-card" data-node="rag">
+              <div class="node-num">02 · CHROMADB</div>
+              <h3>Retrieve</h3>
+              <p>Top-3 domain rules</p>
+            </button>
+            <button type="button" class="node-card" data-node="sqlgen">
+              <div class="node-num">03 · GEMINI</div>
+              <h3>Synthesize</h3>
+              <p>Multilingual SQL</p>
+            </button>
+            <button type="button" class="node-card" data-node="execute">
+              <div class="node-num">04 · POSTGRES</div>
+              <h3>Execute</h3>
+              <p>Run + 3× auto-fix</p>
+            </button>
+            <button type="button" class="node-card" data-node="pdf">
+              <div class="node-num">05 · PDF</div>
+              <h3>Deliver</h3>
+              <p>Results + SQL page</p>
+            </button>
+          </div>
+        </section>
+
+        <section id="dataset" class="section">
+          <div class="summary-bar">
+            <div class="summary-stats">
+              <div class="stat-item">
+                <strong>7 Tables</strong>
+                <span>592 rows</span>
+              </div>
+              <div class="stat-item">
+                <strong>12 Facts</strong>
+                <span>ChromaDB RAG</span>
+              </div>
+              <div class="stat-item">
+                <strong>10 Languages</strong>
+                <span>50 test queries</span>
+              </div>
+            </div>
+            <button id="inspect-data-btn" type="button" class="fluid-btn fluid-btn-secondary">
+              Inspect Schema →
+            </button>
+          </div>
+        </section>
+
+        <footer>
+          <span>AgenticRAG · Sameer Kumar</span>
+          <span>
+            <a href="https://t.me/agenticragdb_bot" target="_blank" rel="noopener noreferrer"
+              >@agenticragdb_bot</a
+            >
+            ·
+            <a
+              href="https://github.com/sameerkumar01/AgenticRAG"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub</a
+            >
+          </span>
+        </footer>
+      </main>
+    </div>
+
+    <div id="sheet-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+    <section
+      id="sheet-panel"
+      class="sheet-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sheet-title"
+      aria-hidden="true"
+    >
+      <div id="sheet-grab" class="sheet-grab-area" title="Drag down to dismiss">
+        <div class="sheet-grabber"></div>
+      </div>
+      <div class="sheet-head">
+        <h3 id="sheet-title" class="sheet-title">Details</h3>
+        <button id="sheet-close" type="button" class="sheet-close" aria-label="Close">✕</button>
+      </div>
+      <div id="sheet-body" class="sheet-body"></div>
+    </section>
+
+    <script src="queries.js?v=4"></script>
+    <script src="spring.js?v=4"></script>
+    <script src="app.js?v=4"></script>
+  </body>
+</html>
